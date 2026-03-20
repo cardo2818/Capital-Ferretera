@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capital Ferretera — Dashboard Ejecutivo 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#050d1a; --bg2:#091526; --bg3:#0e1d33; --bg4:#152540;
+  --bdr:rgba(198,162,75,0.10); --bdr2:rgba(198,162,75,0.22);
+  --t1:#eef2f8; --t2:#7e93b0; --t3:#3d5270;
+  --gold:#c6a24b; --goldL:#e8c96a; --blue:#4a90d9; --red:#ff6070;
+  --green:#34d469; --amber:#f5a623;
+  --r:12px; --rsm:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;font-size:13px;line-height:1.55;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 800px 600px at 8% 15%,rgba(26,58,107,.4) 0%,transparent 65%),
+  radial-gradient(ellipse 500px 400px at 92% 85%,rgba(198,162,75,.07) 0%,transparent 65%);
+  pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:26px 24px 48px;}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--bdr);}
+.brand{display:flex;align-items:center;gap:13px;}
+.brand-icon{display:none;}
+.brand h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;letter-spacing:.5px;background:linear-gradient(135deg,#e8c96a 0%,#c6a24b 45%,#a8852e 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.brand-sub{font-size:10px;color:var(--t3);margin-top:3px;letter-spacing:.12em;text-transform:uppercase;font-family:'Inter',sans-serif;}
+.brand-wordmark{display:flex;flex-direction:column;gap:0;}
+.brand h1{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;letter-spacing:-.3px;}
+.brand p{font-size:11px;color:var(--t3);margin-top:1px;}
+.chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.chip{background:var(--bg3);border:1px solid var(--bdr);border-radius:20px;padding:5px 12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--t2);}
+.chip-warn{background:rgba(255,96,112,.08);border-color:rgba(255,96,112,.25);color:#ff8090;}
+.chip-gold{background:rgba(198,162,75,.1);border-color:rgba(198,162,75,.3);color:var(--gold);}
+
+/* FILTER BAR */
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.filter-group{display:flex;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--bdr);border-radius:999px;padding:4px 5px;}
+.filter-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;font-weight:500;white-space:nowrap;}
+.fbtn{background:transparent;border:none;border-radius:999px;padding:5px 13px;font-size:11px;font-family:'Inter',sans-serif;color:var(--t2);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.fbtn:hover{background:rgba(255,255,255,.05);color:var(--t1);}
+.fbtn.on{background:rgba(198,162,75,.18);color:var(--gold);font-weight:500;}
+.fbtn.on-blue{background:rgba(74,144,217,.18);color:var(--blue);font-weight:500;}
+.filter-sep{width:1px;height:16px;background:var(--bdr);flex-shrink:0;}
+
+/* CONTEXT BANNER */
+.ctx-banner{display:none;align-items:center;justify-content:space-between;background:rgba(198,162,75,.07);border:1px solid rgba(198,162,75,.2);border-radius:var(--rsm);padding:9px 16px;margin-bottom:14px;font-size:12px;}
+.ctx-banner.show{display:flex;}
+.ctx-text{color:var(--goldL);}
+.ctx-clear{background:none;border:1px solid rgba(198,162,75,.3);border-radius:20px;padding:3px 10px;font-size:10px;color:var(--gold);cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s;}
+.ctx-clear:hover{background:rgba(198,162,75,.1);}
+
+/* SECTION */
+.sec{font-family:'Syne',sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin:24px 0 13px;display:flex;align-items:center;gap:10px;}
+.sec::after{content:'';flex:1;height:1px;background:var(--bdr);}
+.sec-num{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold);margin-right:2px;}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:16px;}
+.kpi{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:17px 17px 13px;position:relative;overflow:hidden;transition:border-color .2s,transform .18s;}
+.kpi:hover{border-color:var(--bdr2);transform:translateY(-2px);}
+.kpi-top{position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-glow{position:absolute;top:-35px;right:-35px;width:110px;height:110px;border-radius:50%;filter:blur(38px);opacity:.07;}
+.kpi-lbl{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:8px;}
+.kpi-val{font-family:'IBM Plex Mono',monospace;font-size:25px;font-weight:500;letter-spacing:-.5px;line-height:1;transition:all .3s;}
+.kpi-sub{font-size:10px;color:var(--t3);margin-top:5px;}
+.kdelta{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;margin-top:5px;transition:all .3s;}
+.ku{background:rgba(198,162,75,.12);color:var(--gold);}
+.kd{background:rgba(255,96,112,.12);color:var(--red);}
+.kn{background:rgba(255,255,255,.05);color:var(--t2);}
+
+/* ══════════════════════════════════════════
+   SEMÁFORO DE VENCIMIENTOS
+══════════════════════════════════════════ */
+.semaforo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:13px;}
+.sem-col{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 17px;position:relative;overflow:hidden;}
+.sem-col::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;}
+.sem-rojo::before{background:var(--red);}
+.sem-amber::before{background:var(--amber);}
+.sem-verde::before{background:var(--green);}
+.sem-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.sem-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.sem-dot-rojo{background:var(--red);box-shadow:0 0 8px rgba(255,96,112,.6);}
+.sem-dot-amber{background:var(--amber);box-shadow:0 0 8px rgba(245,166,35,.6);}
+.sem-dot-verde{background:var(--green);box-shadow:0 0 8px rgba(52,212,105,.5);}
+.sem-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;}
+.sem-title-rojo{color:var(--red);}
+.sem-title-amber{color:var(--amber);}
+.sem-title-verde{color:var(--green);}
+.sem-subtitle{font-size:10px;color:var(--t3);margin-left:auto;font-family:'IBM Plex Mono',monospace;}
+.sem-item{display:flex;align-items:stretch;gap:10px;padding:10px 0;border-bottom:1px solid var(--bdr);}
+.sem-item:last-child{border-bottom:none;padding-bottom:0;}
+.sem-bar-side{width:3px;border-radius:2px;flex-shrink:0;}
+.sem-bar-rojo{background:var(--red);}
+.sem-bar-amber{background:var(--amber);}
+.sem-bar-verde{background:var(--green);}
+.sem-body{flex:1;min-width:0;}
+.sem-name{font-size:12px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sem-meta{font-size:10px;color:var(--t3);margin-top:2px;}
+.sem-right{text-align:right;flex-shrink:0;}
+.sem-dias{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:500;line-height:1;}
+.sem-dias-label{font-size:9px;color:var(--t3);margin-top:1px;text-transform:uppercase;letter-spacing:.05em;}
+.sem-saldo{font-family:'IBM Plex Mono',monospace;font-size:10px;margin-top:3px;}
+.sem-progress{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-top:6px;}
+.sem-prog-fill{height:100%;border-radius:2px;}
+.sem-empty{font-size:11px;color:var(--t3);text-align:center;padding:16px 0;}
+.pulse{animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+
+/* CARDS */
+.g3{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:13px;margin-bottom:13px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px;}
+.gfull{margin-bottom:13px;}
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:19px 19px 17px;transition:border-color .18s;}
+.card:hover{border-color:var(--bdr2);}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.ctitle{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;color:var(--t1);}
+.tag{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;padding:3px 8px;border-radius:20px;background:var(--bg4);color:var(--t3);font-family:'IBM Plex Mono',monospace;}
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);}
+.ld{width:8px;height:8px;border-radius:2px;}
+
+/* SEG BARS */
+.seg-rows{display:flex;flex-direction:column;gap:10px;}
+.seg-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;}
+.seg-lbl{font-size:12px;color:var(--t1);margin-bottom:3px;}
+.seg-track{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;}
+.seg-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.25,.8,.25,1);}
+.seg-r{text-align:right;}
+.seg-val{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--t1);}
+.seg-pct{font-size:10px;color:var(--t3);}
+
+/* CONTRATO CARDS */
+.ct-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.ctcard{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--rsm);padding:13px 13px 11px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s,opacity .25s;}
+.ctcard:hover{border-color:var(--bdr2);transform:translateY(-2px);}
+.ctcard.dimmed{opacity:.22;transform:scale(.98);}
+.ctcard.selected{border-color:var(--gold);background:rgba(198,162,75,.06);}
+.ctcard-accent{position:absolute;left:0;top:0;bottom:0;width:3px;}
+.ctcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;}
+.ctcard-name{font-size:11px;font-weight:500;color:var(--t1);line-height:1.35;max-width:108px;}
+.ctcard-sec{font-size:9px;color:var(--t3);margin-top:3px;}
+.ctcard-pct{font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:500;line-height:1;}
+.ctcard-bar{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin:7px 0 5px;}
+.ctcard-fill{height:100%;border-radius:2px;}
+.ctcard-btm{display:flex;justify-content:space-between;align-items:center;}
+.ctcard-vals{font-size:10px;color:var(--t3);font-family:'IBM Plex Mono',monospace;line-height:1.6;}
+.ctcard-vals span{color:var(--t2);}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:500;font-family:'IBM Plex Mono',monospace;}
+.bg{background:rgba(198,162,75,.12);color:var(--gold);}
+.ba{background:rgba(245,166,35,.12);color:var(--amber);}
+.bn{background:rgba(255,255,255,.05);color:var(--t3);}
+.br{background:rgba(255,96,112,.12);color:var(--red);}
+
+/* VISTA TOGGLE */
+.vbtn{background:var(--bg3);border:1px solid var(--bdr);border-radius:20px;padding:5px 14px;font-size:11px;font-family:'Inter',sans-serif;color:var(--t2);cursor:pointer;transition:all .15s;}
+.vbtn:hover{border-color:var(--bdr2);color:var(--t1);}
+.vbtn.von{background:rgba(198,162,75,.15);border-color:rgba(198,162,75,.35);color:var(--gold);font-weight:500;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:8px 12px;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);text-align:left;border-bottom:1px solid var(--bdr);white-space:nowrap;}
+tbody tr{transition:background .12s,opacity .3s;}
+tbody tr:hover{background:rgba(255,255,255,.02);}
+tbody tr.dimmed{opacity:.18;}
+tbody td{padding:9px 12px;font-size:11px;color:var(--t1);border-bottom:1px solid var(--bdr);}
+tbody tr:last-child td{border-bottom:none;}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:11px;}
+.prog-wrap{display:flex;align-items:center;gap:7px;}
+.prog-track{flex:1;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;min-width:40px;}
+.prog-fill{height:100%;border-radius:2px;}
+
+/* META MINI */
+.meta-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px;}
+.meta-item{background:var(--bg3);border-radius:var(--rsm);padding:9px 11px;}
+.meta-month{font-size:10px;color:var(--t3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;}
+.meta-track{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:5px;}
+.meta-fill{height:100%;border-radius:2px;}
+.meta-nums{display:flex;justify-content:space-between;font-size:10px;font-family:'IBM Plex Mono',monospace;}
+
+/* UPLOAD ZONE */
+.upload-zone{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+.upload-btn{display:flex;align-items:center;gap:9px;background:rgba(198,162,75,.15);border:1px solid rgba(198,162,75,.45);border-radius:999px;padding:10px 18px 10px 14px;cursor:pointer;transition:all .2s;backdrop-filter:blur(12px);}
+.upload-btn:hover{background:rgba(198,162,75,.25);border-color:rgba(198,162,75,.7);transform:translateY(-2px);}
+.upload-btn-icon{font-size:16px;}
+.upload-btn-text{font-size:12px;font-weight:500;color:var(--gold);font-family:'Syne',sans-serif;}
+.upload-btn-sub{font-size:10px;color:var(--t3);}
+.upload-toast{background:var(--bg3);border:1px solid var(--bdr2);border-radius:var(--rsm);padding:10px 16px;font-size:11px;color:var(--t1);max-width:280px;text-align:right;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;}
+.upload-toast.show{opacity:1;transform:translateY(0);}
+.upload-toast.ok{border-color:rgba(52,212,105,.4);color:var(--green);}
+.upload-toast.err{border-color:rgba(255,96,112,.4);color:var(--red);}
+#file-input{display:none;}
+
+/* SPLASH (shown before Excel is loaded) */
+.splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .5s;}
+.splash.hide{opacity:0;pointer-events:none;}
+.splash-card{background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;padding:40px 48px;text-align:center;max-width:460px;width:90%;}
+.splash-icon{font-size:40px;margin-bottom:16px;}
+.splash-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;}
+.splash-sub{font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:28px;}
+.splash-drop{border:2px dashed rgba(198,162,75,.35);border-radius:12px;padding:28px;cursor:pointer;transition:all .2s;margin-bottom:16px;}
+.splash-drop:hover,.splash-drop.drag{border-color:rgba(198,162,75,.7);background:rgba(198,162,75,.06);}
+.splash-drop-icon{font-size:28px;margin-bottom:8px;}
+.splash-drop-text{font-size:13px;color:var(--gold);font-weight:500;}
+.splash-drop-sub{font-size:11px;color:var(--t3);margin-top:4px;}
+.splash-demo{font-size:11px;color:var(--t3);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+.splash-demo:hover{color:var(--t2);}
+.splash-progress{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-top:16px;display:none;}
+.splash-progress.show{display:block;}
+.splash-prog-fill{height:100%;background:var(--gold);border-radius:2px;width:0%;transition:width .4s;}
+
+@keyframes up{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.ani{animation:up .4s ease both;}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr);}.semaforo-grid,.g3,.g2{grid-template-columns:1fr;}.ct-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:650px){.kpis{grid-template-columns:repeat(2,1fr);}.ct-grid{grid-template-columns:1fr;}.meta-row{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<!-- SPLASH SCREEN -->
+<div class="splash" id="splash">
+  <div class="splash-card">
+    <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:700;background:linear-gradient(135deg,#e8c96a 0%,#c6a24b 50%,#a8852e 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;">Capital Ferretera</div>
+    <div class="splash-sub">Dashboard ejecutivo de contratos públicos.<br>Sube tu archivo Excel para cargar los datos más recientes.</div>
+    <div class="splash-drop" id="drop-zone" onclick="document.getElementById('file-input').click()"
+         ondragover="event.preventDefault();this.classList.add('drag')"
+         ondragleave="this.classList.remove('drag')"
+         ondrop="handleDrop(event)">
+      <div class="splash-drop-icon">📂</div>
+      <div class="splash-drop-text">Arrastra tu Excel aquí</div>
+      <div class="splash-drop-sub">o haz clic para seleccionar · .xlsx / .xls</div>
+    </div>
+    <div class="splash-progress" id="splash-progress">
+      <div class="splash-prog-fill" id="splash-prog-fill"></div>
+    </div>
+    <div class="splash-demo" onclick="loadDemoData()">→ Usar datos de demostración</div>
+  </div>
+</div>
+
+<input type="file" id="file-input" accept=".xlsx,.xls" onchange="handleFile(this.files[0])">
+
+<div class="page" id="main-page" style="display:none">
+
+<!-- UPLOAD FLOAT BUTTON -->
+<div class="upload-zone">
+  <div class="upload-toast" id="upload-toast"></div>
+  <label class="upload-btn" for="file-input" title="Actualizar datos desde Excel">
+    <span class="upload-btn-icon">📂</span>
+    <div>
+      <div class="upload-btn-text">Actualizar Excel</div>
+      <div class="upload-btn-sub" id="upload-btn-sub">Sin archivo cargado</div>
+    </div>
+  </label>
+</div>
+
+<!-- ══════════ HEADER ══════════ -->
+<div class="header ani">
+  <div class="brand">
+    <div class="brand-wordmark">
+      <h1>Capital Ferretera</h1>
+      <div class="brand-sub">Dashboard ejecutivo · Contratos 2026</div>
+    </div>
+  </div>
+  <div class="chips">
+    <div class="chip chip-warn" id="chip-brecha">⚠ 15% vs meta anual</div>
+    <div class="chip chip-gold">$565.5M portafolio</div>
+    <div class="chip">Corte: 20 Mar 2026</div>
+  </div>
+</div>
+
+<!-- ══════════ FILTROS ══════════ -->
+<div class="filter-bar ani" style="animation-delay:.05s">
+  <div class="filter-group">
+    <span class="filter-label">Mes</span>
+    <button class="fbtn on" data-group="mes" data-val="todos" onclick="applyFilter(this)">Todos</button>
+    <button class="fbtn" data-group="mes" data-val="0"      onclick="applyFilter(this)">Ene</button>
+    <button class="fbtn" data-group="mes" data-val="1"      onclick="applyFilter(this)">Feb</button>
+    <button class="fbtn" data-group="mes" data-val="2"      onclick="applyFilter(this)">Mar</button>
+    <button class="fbtn" data-group="mes" data-val="3"      onclick="applyFilter(this)">Abr</button>
+    <button class="fbtn" data-group="mes" data-val="future" onclick="applyFilter(this)">May–Dic</button>
+  </div>
+  <div class="filter-sep"></div>
+  <div class="filter-group">
+    <span class="filter-label">Sector</span>
+    <button class="fbtn on" data-group="sector" data-val="todos"            onclick="applyFilter(this)">Todos</button>
+    <button class="fbtn"    data-group="sector" data-val="FF.MM. y Policía" onclick="applyFilter(this)">FF.MM. y Policía</button>
+    <button class="fbtn"    data-group="sector" data-val="Ent. Nacionales"  onclick="applyFilter(this)">Ent. Nacionales</button>
+    <button class="fbtn"    data-group="sector" data-val="Alcaldías"        onclick="applyFilter(this)">Alcaldías</button>
+  </div>
+  <div class="filter-sep"></div>
+  <div class="filter-group">
+    <span class="filter-label">Ejecución</span>
+    <button class="fbtn on" data-group="ejec" data-val="todos"     onclick="applyFilter(this)">Todos</button>
+    <button class="fbtn"    data-group="ejec" data-val="activo"    onclick="applyFilter(this)">En ejecución</button>
+    <button class="fbtn"    data-group="ejec" data-val="pendiente" onclick="applyFilter(this)">Pendiente</button>
+    <button class="fbtn"    data-group="ejec" data-val="alto"      onclick="applyFilter(this)">&gt; 50%</button>
+  </div>
+</div>
+
+<div class="ctx-banner" id="ctx-banner">
+  <span class="ctx-text" id="ctx-text"></span>
+  <button class="ctx-clear" onclick="resetAll()">✕ Limpiar filtros</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     1. KPIs — ESTADO GLOBAL (lo primero que miras)
+══════════════════════════════════════════════════════ -->
+<div class="sec ani" style="animation-delay:.07s"><span class="sec-num">01</span> Estado financiero global</div>
+<div class="kpis">
+  <div class="kpi ani" style="animation-delay:.09s">
+    <div class="kpi-top" style="background:var(--blue)"></div>
+    <div class="kpi-glow" style="background:var(--blue)"></div>
+    <div class="kpi-lbl">Portafolio adjudicado</div>
+    <div class="kpi-val" id="kv-port" style="color:var(--blue)">$565.5M</div>
+    <div class="kpi-sub" id="ks-port">8 contratos activos</div>
+    <div class="kdelta kn" id="kd-port">▸ 100% del año</div>
+  </div>
+  <div class="kpi ani" style="animation-delay:.12s">
+    <div class="kpi-top" style="background:var(--gold)"></div>
+    <div class="kpi-glow" style="background:var(--gold)"></div>
+    <div class="kpi-lbl">Total facturado</div>
+    <div class="kpi-val" id="kv-fact" style="color:var(--gold)">$128.6M</div>
+    <div class="kpi-sub" id="ks-fact">6 facturas emitidas</div>
+    <div class="kdelta ku" id="kd-fact">▲ 22.7% ejecutado</div>
+  </div>
+  <div class="kpi ani" style="animation-delay:.15s">
+    <div class="kpi-top" style="background:var(--red)"></div>
+    <div class="kpi-glow" style="background:var(--red)"></div>
+    <div class="kpi-lbl">Saldo por cobrar</div>
+    <div class="kpi-val" id="kv-saldo" style="color:var(--red)">$436.9M</div>
+    <div class="kpi-sub" id="ks-saldo">Pendiente de facturar</div>
+    <div class="kdelta kd" id="kd-saldo">▼ 77.3% sin cobrar</div>
+  </div>
+  <div class="kpi ani" style="animation-delay:.18s">
+    <div class="kpi-top" style="background:var(--goldL)"></div>
+    <div class="kpi-glow" style="background:var(--goldL)"></div>
+    <div class="kpi-lbl">% Ejecución global</div>
+    <div class="kpi-val" id="kv-ejec" style="color:var(--goldL)">22.7%</div>
+    <div class="kpi-sub" id="ks-ejec">Del portafolio cobrado</div>
+    <div class="kdelta kd" id="kd-ejec">▼ Meta: 100%</div>
+  </div>
+  <div class="kpi ani" style="animation-delay:.21s">
+    <div class="kpi-top" style="background:var(--blue)"></div>
+    <div class="kpi-glow" style="background:var(--blue)"></div>
+    <div class="kpi-lbl">Contratos activos</div>
+    <div class="kpi-val" id="kv-nct" style="color:var(--blue)">8</div>
+    <div class="kpi-sub" id="ks-nct">De 8 contratos totales</div>
+    <div class="kdelta ku" id="kd-nct">▲ 4 con cobro activo</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     2. SEMÁFORO DE VENCIMIENTOS — urgencia y riesgo
+══════════════════════════════════════════════════════ -->
+<div class="sec ani" style="animation-delay:.23s"><span class="sec-num">02</span> Semáforo de vencimientos <span style="font-size:10px;color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0;margin-left:4px">— acción requerida por urgencia</span></div>
+<div class="semaforo-grid ani" style="animation-delay:.25s">
+  <!-- ROJO -->
+  <div class="sem-col sem-rojo">
+    <div class="sem-header">
+      <div class="sem-dot sem-dot-rojo pulse"></div>
+      <span class="sem-title sem-title-rojo">Acción inmediata</span>
+      <span class="sem-subtitle" id="sem-rojo-count">0 contratos</span>
+    </div>
+    <div style="font-size:10px;color:rgba(255,96,112,.7);margin-bottom:10px;">Vence en menos de 30 días con saldo pendiente</div>
+    <div id="sem-rojo-items"></div>
+  </div>
+  <!-- ÁMBAR -->
+  <div class="sem-col sem-amber">
+    <div class="sem-header">
+      <div class="sem-dot sem-dot-amber"></div>
+      <span class="sem-title sem-title-amber">Atención pronto</span>
+      <span class="sem-subtitle" id="sem-amber-count">0 contratos</span>
+    </div>
+    <div style="font-size:10px;color:rgba(245,166,35,.7);margin-bottom:10px;">Vence entre 30–90 días o ejecución baja</div>
+    <div id="sem-amber-items"></div>
+  </div>
+  <!-- VERDE -->
+  <div class="sem-col sem-verde">
+    <div class="sem-header">
+      <div class="sem-dot sem-dot-verde"></div>
+      <span class="sem-title sem-title-verde">Bajo control</span>
+      <span class="sem-subtitle" id="sem-verde-count">0 contratos</span>
+    </div>
+    <div style="font-size:10px;color:rgba(52,212,105,.6);margin-bottom:10px;">Alta ejecución o vencimiento lejano</div>
+    <div id="sem-verde-items"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     3. EJECUCIÓN POR CONTRATO — quién está avanzando
+══════════════════════════════════════════════════════ -->
+<div class="sec ani" style="animation-delay:.27s"><span class="sec-num">03</span> Ejecución por contrato <span style="font-size:10px;color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0;margin-left:4px">— clic para enfocar</span></div>
+<div class="ct-grid ani" id="ct-grid" style="animation-delay:.29s"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     4. COMPARATIVA MENSUAL — tendencia y ritmo
+══════════════════════════════════════════════════════ -->
+<div class="sec ani" style="animation-delay:.31s"><span class="sec-num">04</span> Adjudicación vs Facturación mensual</div>
+<div class="gfull ani" style="animation-delay:.33s">
+  <div class="card">
+    <div class="card-head">
+      <span class="ctitle">Adjudicado vs Facturado vs Meta — línea mensual</span>
+      <span class="tag" id="tag-lineal">Todos los contratos</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div class="leg">
+        <div class="li"><div class="ld" style="background:var(--blue)"></div>Adjudicado</div>
+        <div class="li"><div class="ld" style="background:var(--gold)"></div>Facturado</div>
+        <div class="li"><div class="ld" style="background:transparent;border-top:2px dashed rgba(232,201,106,.5);width:14px;height:0;margin-top:4px"></div>Meta</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="vbtn von" onclick="setVista('mensual',this)">Mensual</button>
+        <button class="vbtn"     onclick="setVista('acumulado',this)">Acumulado</button>
+      </div>
+    </div>
+    <div style="position:relative;height:250px;"><canvas id="c-lineal"></canvas></div>
+    <div id="lineal-resumen" style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:14px;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     5. SEGMENTACIÓN — distribución del portafolio
+══════════════════════════════════════════════════════ -->
+<div class="sec ani" style="animation-delay:.35s"><span class="sec-num">05</span> Segmentación del portafolio</div>
+<div class="g3 ani" style="animation-delay:.37s">
+  <div class="card">
+    <div class="card-head"><span class="ctitle">Por sector</span><span class="tag">Valor COP</span></div>
+    <div id="seg-sector" class="seg-rows"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="ctitle">Por línea de producto</span><span class="tag">Contratos</span></div>
+    <div id="seg-linea" class="seg-rows"></div>
+    <div style="position:relative;height:115px;margin-top:13px;"><canvas id="c-linea"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="ctitle">Ejecución por entidad</span><span class="tag">% avance</span></div>
+    <div style="position:relative;height:210px;"><canvas id="c-entidad"></canvas></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     6. CURVA ACUMULADA — proyección vs meta
+══════════════════════════════════════════════════════ -->
+<div class="sec ani" style="animation-delay:.39s"><span class="sec-num">06</span> Curva acumulada vs meta anual</div>
+<div class="gfull ani" style="animation-delay:.41s">
+  <div class="card">
+    <div class="card-head">
+      <span class="ctitle">Acumulado facturado vs meta acumulada</span>
+      <span class="tag" id="tag-acum">Año completo</span>
+    </div>
+    <div class="leg">
+      <div class="li"><div class="ld" style="background:var(--gold)"></div>Facturado acum.</div>
+      <div class="li"><div class="ld" style="background:var(--blue);opacity:.5"></div>Meta acum.</div>
+    </div>
+    <div style="position:relative;height:190px;margin-bottom:13px;"><canvas id="c-acum"></canvas></div>
+    <div class="meta-row" id="meta-cards"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     7. TABLA COMPLETA — referencia y auditoría
+══════════════════════════════════════════════════════ -->
+<div class="sec ani" style="animation-delay:.43s"><span class="sec-num">07</span> Tabla completa de contratos</div>
+<div class="card ani" style="animation-delay:.45s">
+  <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>Entidad</th><th>Sector</th><th>Línea</th>
+      <th>Valor total</th><th>Facturado</th><th>Saldo</th>
+      <th>% Ejec.</th><th>Días rest.</th><th>Vence</th><th>Estado</th>
+    </tr></thead><tbody id="tbl-main"></tbody></table>
+  </div>
+</div>
+
+<footer style="margin-top:28px;padding-top:16px;border-top:1px solid var(--bdr);display:flex;justify-content:space-between;font-size:10px;color:var(--t3)">
+  <span>Capital Ferretera · Dashboard ejecutivo 2026 · 20/03/2026</span>
+  <span id="footer-file">8 contratos · $565.5M portafolio · Meta anual $855M</span>
+</footer>
+</div><!-- /.page -->
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const MESES   = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MESES_F = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const HOY     = new Date();
+
+let ADJ_MES  = [33781511,53430000,478262835,0,0,0,0,0,0,0,0,0];
+let FACT_MES = [0,67900000,12000000,48700000,0,0,0,0,0,0,0,0];
+let META_MES = [50000000,65000000,70000000,70000000,72000000,75000000,75000000,80000000,80000000,75000000,72000000,71000000];
+const N_PROC   = [1,1,6,0,0,0,0,0,0,0,0,0];
+const N_ENT    = [0,2,1,2,0,0,1,0,0,0,0,0];
+
+const CONTRATOS = [
+  {id:0,entidad:'PN Manizales',       sector:'FF.MM. y Policía', linea:'Ferretería General',  valor:68833000, fact:55600000, inicio:'2026-03-04',fin:'2026-12-15',mesIdx:2,
+   adjMes:[0,0,68833000,0,0,0,0,0,0,0,0,0],factMes:[0,0,0,0,0,55600000,0,0,0,0,0,0]},
+  {id:1,entidad:'Mun. Puerto Berrío', sector:'Alcaldías',         linea:'Mat. Construcción',   valor:33781511, fact:23000000, inicio:'2026-01-30',fin:'2026-04-29',mesIdx:0,
+   adjMes:[33781511,0,0,0,0,0,0,0,0,0,0,0],factMes:[0,0,0,23000000,0,0,0,0,0,0,0,0]},
+  {id:2,entidad:'DIMAR Pacífico',     sector:'FF.MM. y Policía', linea:'Ferretería General',  valor:64512690, fact:38000000, inicio:'2026-03-19',fin:'2026-05-18',mesIdx:2,
+   adjMes:[0,0,64512690,0,0,0,0,0,0,0,0,0],factMes:[0,12300000,0,25700000,0,0,0,0,0,0,0,0]},
+  {id:3,entidad:'ICBF Cundinamarca',  sector:'Ent. Nacionales',   linea:'Ferretería General',  valor:130000000,fact:12000000, inicio:'2026-03-19',fin:'2026-12-15',mesIdx:2,
+   adjMes:[0,0,130000000,0,0,0,0,0,0,0,0,0],factMes:[0,0,12000000,0,0,0,0,0,0,0,0,0]},
+  {id:4,entidad:'CACOM 3',            sector:'FF.MM. y Policía', linea:'Suministro Integral', valor:53430000, fact:0,        inicio:'2026-02-18',fin:'2026-06-30',mesIdx:1,
+   adjMes:[0,53430000,0,0,0,0,0,0,0,0,0,0],factMes:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {id:5,entidad:'CACOM 6',            sector:'FF.MM. y Policía', linea:'Suministro Integral', valor:44917145, fact:0,        inicio:'2026-03-10',fin:'2026-04-15',mesIdx:2,
+   adjMes:[0,0,44917145,0,0,0,0,0,0,0,0,0],factMes:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {id:6,entidad:'CEFIT',              sector:'Alcaldías',         linea:'Ferretería General',  valor:20000000, fact:0,        inicio:'2026-03-04',fin:'2026-12-15',mesIdx:2,
+   adjMes:[0,0,20000000,0,0,0,0,0,0,0,0,0],factMes:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {id:7,entidad:'ICBF Atlántico',     sector:'Ent. Nacionales',   linea:'Ferretería General',  valor:150000000,fact:0,        inicio:'2026-03-04',fin:'2026-12-15',mesIdx:2,
+   adjMes:[0,0,150000000,0,0,0,0,0,0,0,0,0],factMes:[0,0,0,0,0,0,0,0,0,0,0,0]},
+];
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+const fmt  = v => v===0?'$0':'$'+(v/1e6).toFixed(1)+'M';
+const fmtK = v => v===0?'—':'$'+Math.round(v/1e6)+'M';
+const G    = '#4a7090', GG = 'rgba(255,255,255,.04)';
+Chart.defaults.color = G;
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+
+function diasRestantes(finStr) {
+  const fin = new Date(finStr);
+  return Math.ceil((fin - HOY) / (1000*60*60*24));
+}
+
+function semColor(c) {
+  const dias = diasRestantes(c.fin);
+  const pct  = c.fact / c.valor;
+  if (dias <= 30 && pct < 1)  return 'rojo';
+  if (dias <= 90 && pct < 0.5) return 'amber';
+  if (pct >= 0.6)              return 'verde';
+  return 'amber';
+}
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let state = {mes:'todos',sector:'todos',ejec:'todos',contrato:null};
+let vistaLineal = 'mensual';
+
+function getFiltered() {
+  let list = CONTRATOS;
+  if (state.contrato !== null) return list.filter(c=>c.id===state.contrato);
+  if (state.sector !== 'todos') list = list.filter(c=>c.sector===state.sector);
+  if (state.mes !== 'todos') {
+    if (state.mes==='future') list = list.filter(c=>c.mesIdx>=4);
+    else list = list.filter(c=>c.mesIdx===parseInt(state.mes));
+  }
+  if (state.ejec !== 'todos') {
+    if (state.ejec==='activo')    list = list.filter(c=>c.fact>0);
+    if (state.ejec==='pendiente') list = list.filter(c=>c.fact===0);
+    if (state.ejec==='alto')      list = list.filter(c=>c.fact/c.valor>=0.5);
+  }
+  return list;
+}
+
+function getAggregated(list) {
+  const totalValor = list.reduce((a,c)=>a+c.valor,0);
+  const totalFact  = list.reduce((a,c)=>a+c.fact,0);
+  const pctEjec    = totalValor>0?totalFact/totalValor*100:0;
+  const adjM = Array(12).fill(0), factM = Array(12).fill(0);
+  list.forEach(c=>{
+    c.adjMes.forEach((v,i)=>adjM[i]+=v);
+    c.factMes.forEach((v,i)=>factM[i]+=v);
+  });
+  return {totalValor,totalFact,totalSaldo:totalValor-totalFact,pctEjec,nCt:list.length,nActivos:list.filter(c=>c.fact>0).length,adjM,factM};
+}
+
+// ═══════════════════════════════════════════════
+//  SEMÁFORO — always uses ALL contracts
+// ═══════════════════════════════════════════════
+function renderSemaforo() {
+  const buckets = {rojo:[],amber:[],verde:[]};
+  CONTRATOS.forEach(c => buckets[semColor(c)].push(c));
+
+  ['rojo','amber','verde'].forEach(color => {
+    const items = buckets[color];
+    document.getElementById(`sem-${color}-count`).textContent = items.length + ' contrato' + (items.length!==1?'s':'');
+    const el = document.getElementById(`sem-${color}-items`);
+    if (!items.length) { el.innerHTML=`<div class="sem-empty">Sin contratos en esta categoría</div>`; return; }
+    el.innerHTML = '';
+    // sort by urgency: rojo → dias asc, amber/verde → saldo desc
+    const sorted = color==='rojo'
+      ? [...items].sort((a,b)=>diasRestantes(a.fin)-diasRestantes(b.fin))
+      : [...items].sort((a,b)=>(b.valor-b.fact)-(a.valor-a.fact));
+    sorted.forEach(c => {
+      const dias   = diasRestantes(c.fin);
+      const pct    = Math.round(c.fact/c.valor*100);
+      const saldo  = c.valor - c.fact;
+      const colMap = {rojo:'var(--red)',amber:'var(--amber)',verde:'var(--green)'};
+      const col    = colMap[color];
+      const diasLabel = dias < 0 ? '¡Vencido!' : dias===0?'Hoy':dias+' días';
+      const diasColor = dias<=7?'var(--red)':dias<=30?'var(--amber)':color==='verde'?'var(--green)':'var(--goldL)';
+      el.innerHTML += `
+      <div class="sem-item" onclick="focusContrato(${c.id})" style="cursor:pointer">
+        <div class="sem-bar-side sem-bar-${color}"></div>
+        <div class="sem-body">
+          <div class="sem-name">${c.entidad}</div>
+          <div class="sem-meta">${c.sector} · Vence ${c.fin.split('-').reverse().join('/')}</div>
+          <div class="sem-progress"><div class="sem-prog-fill" style="width:${pct}%;background:${col}"></div></div>
+          <div style="font-size:9px;color:var(--t3);margin-top:3px">${pct}% ejecutado · Saldo <span style="color:${col}">${fmtK(saldo)}</span></div>
+        </div>
+        <div class="sem-right">
+          <div class="sem-dias" style="color:${diasColor}">${diasLabel}</div>
+          <div class="sem-dias-label">${dias>=0?'para vencer':'vencido'}</div>
+        </div>
+      </div>`;
+    });
+  });
+}
+
+function focusContrato(id) {
+  state.contrato = state.contrato===id ? null : id;
+  document.querySelectorAll('.fbtn').forEach(b=>{
+    b.classList.remove('on','on-blue');
+    if(b.dataset.val==='todos') b.classList.add('on');
+  });
+  state.mes='todos'; state.sector='todos'; state.ejec='todos';
+  render();
+}
+
+// ═══════════════════════════════════════════════
+//  CHARTS
+// ═══════════════════════════════════════════════
+let chartLineal, chartLinea, chartEntidad, chartAcum;
+
+function initCharts() {
+  // Lineal comparativa
+  chartLineal = new Chart(document.getElementById('c-lineal'),{
+    type:'line',
+    data:{labels:MESES,datasets:[
+      {label:'Adjudicado',data:[...ADJ_MES], borderColor:'rgba(74,144,217,.9)', backgroundColor:'rgba(74,144,217,.07)',
+       tension:.35,fill:true,pointRadius:5,pointBackgroundColor:'#4a90d9',pointBorderColor:'#050d1a',pointBorderWidth:2,borderWidth:2.5},
+      {label:'Facturado', data:[...FACT_MES],borderColor:'rgba(198,162,75,.9)', backgroundColor:'rgba(198,162,75,.07)',
+       tension:.35,fill:true,pointRadius:5,pointBackgroundColor:'#c6a24b',pointBorderColor:'#050d1a',pointBorderWidth:2,borderWidth:2.5},
+      {label:'Meta',      data:[...META_MES],borderColor:'rgba(232,201,106,.45)',backgroundColor:'transparent',
+       borderDash:[7,4],tension:.35,fill:false,pointRadius:0,borderWidth:1.5}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{callbacks:{
+        title:ctx=>MESES_F[ctx[0].dataIndex],
+        label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)}`
+      }}},
+      scales:{
+        x:{ticks:{color:G,font:{size:10},autoSkip:false,maxRotation:0},grid:{color:GG},border:{color:GG}},
+        y:{ticks:{color:G,font:{size:10},callback:v=>fmt(v)},grid:{color:GG},border:{color:'transparent'}}
+      }
+    }
+  });
+
+  // Donut línea
+  chartLinea = new Chart(document.getElementById('c-linea'),{
+    type:'doughnut',
+    data:{labels:['Ferretería Gral.','Suministro Integral','Mat. Construcción'],
+      datasets:[{data:[5,2,1],backgroundColor:['#4a90d9','#c6a24b','#e8c96a'],borderWidth:0,hoverOffset:5}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw} contratos`}}}}
+  });
+
+  // Horizontal entidad
+  chartEntidad = new Chart(document.getElementById('c-entidad'),{
+    type:'bar',
+    data:{labels:[],datasets:[{data:[],backgroundColor:[],borderRadius:4,barPercentage:.65}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw.toFixed(1)}%`}}},
+      scales:{
+        x:{max:100,ticks:{color:G,font:{size:10},callback:v=>v+'%'},grid:{color:GG},border:{color:GG}},
+        y:{ticks:{color:G,font:{size:10}},grid:{display:false},border:{color:'transparent'}}
+      }
+    }
+  });
+
+  // Acumulada
+  chartAcum = new Chart(document.getElementById('c-acum'),{
+    type:'line',
+    data:{labels:MESES,datasets:[
+      {label:'Meta acum.',  data:[], borderColor:'rgba(74,144,217,.45)', backgroundColor:'rgba(74,144,217,.04)', borderDash:[6,4],tension:.4,fill:true,pointRadius:0},
+      {label:'Fact. acum.', data:[], borderColor:'rgba(198,162,75,.9)',  backgroundColor:'rgba(198,162,75,.07)', tension:.4,fill:true,pointRadius:4,pointBackgroundColor:'#c6a24b',pointBorderColor:'#050d1a',pointBorderWidth:2}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmt(ctx.raw)}`}}},
+      scales:{
+        x:{ticks:{color:G,font:{size:10},autoSkip:false,maxRotation:0},grid:{color:GG},border:{color:GG}},
+        y:{ticks:{color:G,font:{size:10},callback:v=>fmt(v)},grid:{color:GG},border:{color:'transparent'}}
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════
+function render() {
+  const list = getFiltered();
+  const agg  = getAggregated(list);
+  const filters = [];
+  if (state.contrato!==null) filters.push('Contrato: '+CONTRATOS[state.contrato].entidad);
+  else {
+    if (state.mes!=='todos') filters.push('Mes: '+(state.mes==='future'?'May–Dic':MESES[+state.mes]));
+    if (state.sector!=='todos') filters.push('Sector: '+state.sector);
+    if (state.ejec!=='todos') filters.push({activo:'En ejecución',pendiente:'Pendiente',alto:'>50%'}[state.ejec]);
+  }
+  const banner = document.getElementById('ctx-banner');
+  if (filters.length) { banner.classList.add('show'); document.getElementById('ctx-text').textContent='Mostrando: '+filters.join(' · ')+` — ${list.length} contrato${list.length!==1?'s':''}`; }
+  else banner.classList.remove('show');
+
+  // KPIs
+  anim('kv-port',  fmt(agg.totalValor));
+  anim('ks-port',  agg.nCt+' contrato'+(agg.nCt!==1?'s':'')+' seleccionado'+(agg.nCt!==1?'s':''));
+  anim('kd-port',  '▸ '+(agg.totalValor/565474346*100).toFixed(0)+'% del total');
+  anim('kv-fact',  fmt(agg.totalFact));
+  anim('kd-fact',  '▲ '+agg.pctEjec.toFixed(1)+'% ejecutado');
+  anim('kv-saldo', fmt(agg.totalSaldo));
+  anim('kd-saldo', '▼ '+(100-agg.pctEjec).toFixed(1)+'% sin cobrar');
+  anim('kv-ejec',  agg.pctEjec.toFixed(1)+'%');
+  anim('kv-nct',   String(agg.nCt));
+  anim('ks-nct',   'De '+CONTRATOS.length+' contratos totales');
+  anim('kd-nct',   '▲ '+agg.nActivos+' con cobro activo');
+
+  // Lineal
+  updateLineal(agg);
+
+  // Seg sector
+  const secColors={'FF.MM. y Policía':'#4a90d9','Ent. Nacionales':'#c6a24b','Alcaldías':'#e8c96a'};
+  const secMap={};
+  list.forEach(c=>{secMap[c.sector]=(secMap[c.sector]||0)+c.valor;});
+  const totalSecF=Object.values(secMap).reduce((a,v)=>a+v,0)||1;
+  const segSecEl=document.getElementById('seg-sector');
+  segSecEl.innerHTML='';
+  Object.entries(secMap).forEach(([k,v])=>{
+    const p=Math.round(v/totalSecF*100);
+    segSecEl.innerHTML+=`<div class="seg-row"><div style="flex:1"><div class="seg-lbl">${k}</div>
+    <div class="seg-track"><div class="seg-fill" style="width:${p}%;background:${secColors[k]||'#4a90d9'}"></div></div></div>
+    <div class="seg-r"><div class="seg-val">${fmtK(v)}</div><div class="seg-pct">${p}%</div></div></div>`;
+  });
+  const ctSec={};list.forEach(c=>{ctSec[c.sector]=(ctSec[c.sector]||0)+1;});
+  if(Object.keys(ctSec).length){
+    segSecEl.innerHTML+=`<div style="margin-top:11px;border-top:1px solid var(--bdr);padding-top:11px;">
+    <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px">Contratos</div>
+    <div style="display:flex;gap:8px">${['FF.MM. y Policía','Ent. Nacionales','Alcaldías'].map(s=>`<div style="flex:1;background:var(--bg3);border-radius:var(--rsm);padding:7px 9px;text-align:center">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:500;color:${secColors[s]||'#4a90d9'}">${ctSec[s]||0}</div>
+      <div style="font-size:9px;color:var(--t3);margin-top:1px">${s.split(' ')[0]}</div></div>`).join('')}</div></div>`;
+  }
+
+  // Seg línea
+  const linColors={'Ferretería General':'#4a90d9','Suministro Integral':'#c6a24b','Mat. Construcción':'#e8c96a'};
+  const linMap={};list.forEach(c=>{linMap[c.linea]=(linMap[c.linea]||0)+1;});
+  const totalLinF=Object.values(linMap).reduce((a,v)=>a+v,0)||1;
+  const segLinEl=document.getElementById('seg-linea');
+  segLinEl.innerHTML='';
+  Object.entries(linMap).forEach(([k,v])=>{
+    const p=Math.round(v/totalLinF*100);
+    segLinEl.innerHTML+=`<div class="seg-row"><div style="flex:1"><div class="seg-lbl">${k}</div>
+    <div class="seg-track"><div class="seg-fill" style="width:${p}%;background:${linColors[k]||'#4a90d9'}"></div></div></div>
+    <div class="seg-r"><div class="seg-val">${v} cto.</div><div class="seg-pct">${p}%</div></div></div>`;
+  });
+  chartLinea.data.labels=Object.keys(linMap);
+  chartLinea.data.datasets[0].data=Object.values(linMap);
+  chartLinea.data.datasets[0].backgroundColor=Object.keys(linMap).map(k=>linColors[k]||'#4a90d9');
+  chartLinea.update('active');
+
+  // Entidad
+  const ents=list.map(c=>({
+    label:c.entidad,
+    pct:Math.round(c.fact/c.valor*1000)/10,
+    color:(c.fact/c.valor)>=.6?'rgba(198,162,75,.85)':(c.fact/c.valor)>0?'rgba(245,166,35,.7)':'rgba(255,255,255,.07)'
+  })).sort((a,b)=>b.pct-a.pct);
+  chartEntidad.data.labels=ents.map(e=>e.label);
+  chartEntidad.data.datasets[0].data=ents.map(e=>e.pct);
+  chartEntidad.data.datasets[0].backgroundColor=ents.map(e=>e.color);
+  chartEntidad.update('active');
+
+  // Acum
+  const acumF=agg.factM.reduce((a,v,i)=>{a.push((a[i-1]||0)+v);return a;},[]);
+  const acumM=META_MES.reduce((a,v,i)=>{a.push((a[i-1]||0)+v);return a;},[]);
+  chartAcum.data.datasets[0].data=state.contrato!==null?Array(12).fill(0):[...acumM];
+  chartAcum.data.datasets[1].data=[...acumF];
+  chartAcum.update('active');
+  document.getElementById('tag-acum').textContent=filters.length?filters[0]:'Año completo';
+
+  // Meta mini
+  const mc=document.getElementById('meta-cards');
+  mc.innerHTML='';
+  [{mes:'Ene',mi:0},{mes:'Feb',mi:1},{mes:'Mar',mi:2},{mes:'Abr',mi:3}].forEach(d=>{
+    const f=agg.factM[d.mi],m=META_MES[d.mi];
+    const r=m>0?Math.min(f/m*100,100):0;
+    const col=f>=m&&f>0?'#c6a24b':f>0?'#e8c96a':'var(--t3)';
+    mc.innerHTML+=`<div class="meta-item"><div class="meta-month">${d.mes}</div>
+    <div class="meta-track"><div class="meta-fill" style="width:${r}%;background:${col}"></div></div>
+    <div class="meta-nums"><span style="color:${col}">${fmtK(f)}</span><span style="color:var(--t3)">/${fmtK(m)}</span></div></div>`;
+  });
+
+  // Contract cards dim/select
+  const idSet=new Set(list.map(c=>c.id));
+  document.querySelectorAll('.ctcard').forEach(card=>{
+    card.classList.toggle('dimmed',!idSet.has(+card.dataset.id));
+    card.classList.toggle('selected',state.contrato===+card.dataset.id);
+  });
+
+  // Table dim
+  document.querySelectorAll('#tbl-main tr[data-id]').forEach(row=>{
+    row.classList.toggle('dimmed',!idSet.has(+row.dataset.id));
+  });
+}
+
+function updateLineal(agg) {
+  const adjD=vistaLineal==='mensual'?[...agg.adjM]:agg.adjM.reduce((a,v,i)=>{a.push((a[i-1]||0)+v);return a;},[]);
+  const factD=vistaLineal==='mensual'?[...agg.factM]:agg.factM.reduce((a,v,i)=>{a.push((a[i-1]||0)+v);return a;},[]);
+  const metaD=vistaLineal==='mensual'?[...META_MES]:META_MES.reduce((a,v,i)=>{a.push((a[i-1]||0)+v);return a;},[]);
+  chartLineal.data.datasets[0].data=adjD;
+  chartLineal.data.datasets[1].data=factD;
+  chartLineal.data.datasets[2].data=state.contrato!==null?Array(12).fill(null):metaD;
+  chartLineal.options.plugins.tooltip.callbacks.title=ctx=>MESES_F[ctx[0].dataIndex]+(vistaLineal==='acumulado'?' (acum.)':'');
+  chartLineal.update('active');
+  document.getElementById('tag-lineal').textContent=(getFiltered().length===CONTRATOS.length?'Todos':'Filtrado')+(vistaLineal==='acumulado'?' · Acumulado':'');
+
+  // mini resumen
+  const resumen=document.getElementById('lineal-resumen');
+  resumen.innerHTML='';
+  MESES.forEach((m,i)=>{
+    const f=agg.factM[i],a=agg.adjM[i],mt=META_MES[i];
+    const cumpl=mt>0?Math.min(f/mt*100,100):0;
+    const col=f>=mt&&f>0?'#c6a24b':f>0?'#e8c96a':'var(--t3)';
+    resumen.innerHTML+=`<div style="background:var(--bg3);border-radius:5px;padding:6px 5px;text-align:center;border:1px solid ${a||f?'rgba(198,162,75,.15)':'var(--bdr)'};${!a&&!f?'opacity:.3':''}">
+      <div style="font-size:9px;color:var(--t3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em">${m}</div>
+      ${a?`<div style="font-size:9px;font-family:'IBM Plex Mono',monospace;color:var(--blue)">${fmt(a)}</div>`:''}
+      <div style="font-size:9px;font-family:'IBM Plex Mono',monospace;color:${col}">${f?fmt(f):'—'}</div>
+      <div style="height:2px;background:rgba(255,255,255,.07);border-radius:1px;overflow:hidden;margin-top:3px"><div style="width:${cumpl}%;height:100%;background:${col};border-radius:1px"></div></div>
+    </div>`;
+  });
+}
+
+function setVista(v,btn) {
+  vistaLineal=v;
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('von'));
+  btn.classList.add('von');
+  updateLineal(getAggregated(getFiltered()));
+}
+
+// ═══════════════════════════════════════════════
+//  FILTER HANDLER
+// ═══════════════════════════════════════════════
+function applyFilter(btn) {
+  state[btn.dataset.group]=btn.dataset.val;
+  state.contrato=null;
+  btn.closest('.filter-group').querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on','on-blue'));
+  btn.classList.add(btn.dataset.group==='mes'?'on-blue':'on');
+  render();
+}
+
+function resetAll() {
+  state={mes:'todos',sector:'todos',ejec:'todos',contrato:null};
+  document.querySelectorAll('.fbtn').forEach(b=>{
+    b.classList.remove('on','on-blue');
+    if(b.dataset.val==='todos') b.classList.add('on');
+  });
+  render();
+}
+
+// ═══════════════════════════════════════════════
+//  BUILD STATIC ELEMENTS
+// ═══════════════════════════════════════════════
+function buildContractCards() {
+  const grid=document.getElementById('ct-grid');
+  grid.innerHTML='';
+  CONTRATOS.forEach((c,i)=>{
+    const p=Math.round(c.fact/c.valor*1000)/10;
+    const dias=diasRestantes(c.fin);
+    const col=p>=60?'var(--gold)':p>0?'var(--goldL)':'var(--t3)';
+    const semCol=semColor(c);
+    const semDotColor={rojo:'var(--red)',amber:'var(--amber)',verde:'var(--green)'}[semCol];
+    const bc=p>=60?'bg':p>0?'ba':'bn';
+    const bs=p>=60?'Activo':p>0?'Parcial':'Pendiente';
+    const card=document.createElement('div');
+    card.className='ctcard';
+    card.dataset.id=c.id;
+    card.style.cssText=`animation:up .4s ease ${.04*i+.28}s both`;
+    card.innerHTML=`
+      <div class="ctcard-accent" style="background:${semDotColor}"></div>
+      <div class="ctcard-top">
+        <div><div class="ctcard-name">${c.entidad}</div><div class="ctcard-sec">${c.sector}</div></div>
+        <div class="ctcard-pct" style="color:${col}">${p}%</div>
+      </div>
+      <div class="ctcard-bar"><div class="ctcard-fill" style="width:${p}%;background:${col}"></div></div>
+      <div class="ctcard-btm">
+        <div class="ctcard-vals">
+          <div>Fact: <span>${fmtK(c.fact)}</span></div>
+          <div style="color:${dias<=30?'var(--red)':dias<=60?'var(--amber)':'var(--t3)'}">Vence: <span>${dias}d</span></div>
+        </div>
+        <span class="badge ${bc}">${bs}</span>
+      </div>`;
+    card.onclick=()=>focusContrato(c.id);
+    grid.appendChild(card);
+  });
+}
+
+function buildMainTable() {
+  const tbody=document.getElementById('tbl-main');
+  CONTRATOS.forEach(c=>{
+    const p=c.fact/c.valor*100;
+    const dias=diasRestantes(c.fin);
+    const col=p>=60?'#c6a24b':p>0?'#e8c96a':'var(--t3)';
+    const diasColor=dias<=30?'var(--red)':dias<=60?'var(--amber)':'var(--t3)';
+    const bc=p>=60?'bg':p>0?'ba':'bn';
+    const bs=p>=60?'En ejecución':p>0?'Parcial':'Pendiente';
+    const tr=document.createElement('tr');
+    tr.dataset.id=c.id;
+    tr.innerHTML=`
+      <td style="font-weight:500">${c.entidad}</td>
+      <td style="color:var(--t2);font-size:11px">${c.sector}</td>
+      <td style="color:var(--t2);font-size:11px">${c.linea}</td>
+      <td class="mono">${fmtK(c.valor)}</td>
+      <td class="mono" style="color:${col};font-weight:500">${fmtK(c.fact)}</td>
+      <td class="mono" style="color:var(--t2)">${fmtK(c.valor-c.fact)}</td>
+      <td><div class="prog-wrap"><div class="prog-track"><div class="prog-fill" style="width:${Math.min(p,100)}%;background:${col}"></div></div>
+        <span class="mono" style="color:${col};min-width:34px">${p.toFixed(1)}%</span></div></td>
+      <td class="mono" style="color:${diasColor};font-weight:500">${dias}d</td>
+      <td class="mono" style="color:var(--t3)">${c.fin.split('-').reverse().join('/')}</td>
+      <td><span class="badge ${bc}">${bs}</span></td>`;
+    tbody.appendChild(tr);
+  });
+  const tv=CONTRATOS.reduce((a,c)=>a+c.valor,0);
+  const tf=CONTRATOS.reduce((a,c)=>a+c.fact,0);
+  tbody.innerHTML+=`<tr style="border-top:1px solid var(--bdr2)">
+    <td colspan="3" style="font-weight:600;color:var(--t2)">TOTALES</td>
+    <td class="mono" style="font-weight:600">${fmt(tv)}</td>
+    <td class="mono" style="font-weight:600;color:#c6a24b">${fmt(tf)}</td>
+    <td class="mono" style="font-weight:600;color:var(--red)">${fmt(tv-tf)}</td>
+    <td><div class="prog-wrap"><div class="prog-track"><div class="prog-fill" style="width:${tf/tv*100}%;background:#c6a24b"></div></div>
+      <span class="mono" style="color:#c6a24b">${(tf/tv*100).toFixed(1)}%</span></div></td>
+    <td></td><td></td><td></td></tr>`;
+}
+
+function anim(id,val){
+  const el=document.getElementById(id);
+  if(!el||el.textContent===val) return;
+  el.style.cssText='opacity:0;transform:translateY(-4px)';
+  setTimeout(()=>{el.textContent=val;el.style.cssText='transition:opacity .25s,transform .25s;opacity:1;transform:translateY(0)';},110);
+}
+
+// ═══════════════════════════════════════════════
+//  EXCEL PARSING
+// ═══════════════════════════════════════════════
+const MESES_MAP = {
+  'enero':0,'febrero':1,'marzo':2,'abril':3,'mayo':4,'junio':5,
+  'julio':6,'agosto':7,'septiembre':8,'octubre':9,'noviembre':10,'diciembre':11
+};
+
+function parseExcel(buffer) {
+  const wb  = XLSX.read(buffer, {type:'array', cellDates:true});
+
+  // ── Contratos sheet ─────────────────────────────
+  const wsC  = wb.Sheets['📋 Contratos'];
+  const rowsC = XLSX.utils.sheet_to_json(wsC, {header:1, defval:''});
+  // find header row
+  let hdrC = -1;
+  for (let i=0;i<rowsC.length;i++) {
+    if (String(rowsC[i][0]).includes('N°') || String(rowsC[i][0]).toLowerCase().includes('contrato')) { hdrC=i; break; }
+  }
+  if (hdrC<0) throw new Error('No se encontró hoja 📋 Contratos con columnas esperadas');
+
+  const hdrsC = rowsC[hdrC].map(h=>String(h).trim().toLowerCase());
+  const ci = n => hdrsC.findIndex(h=>h.includes(n));
+  const iNum   = ci('n°');
+  const iEnt   = ci('entidad');
+  const iSec   = ci('sector');
+  const iLin   = ci('línea') >= 0 ? ci('línea') : ci('linea');
+  const iVal   = ci('valor');
+  const iIni   = ci('inicio');
+  const iFin   = ci('fin');
+  const iMesA  = ci('mes adj');
+  const iFact  = ci('total facturado');
+
+  const ctosRaw = [];
+  for (let i=hdrC+1; i<rowsC.length; i++) {
+    const r = rowsC[i];
+    const num = String(r[iNum]||'').trim();
+    if (!num || num.toLowerCase()==='totales' || num.toLowerCase().includes('total')) continue;
+    const valor = parseFloat(r[iVal])||0;
+    if (!valor) continue;
+    const fact  = parseFloat(r[iFact])||0;
+    const ini   = r[iIni] instanceof Date ? r[iIni].toISOString().split('T')[0] : String(r[iIni]||'').trim();
+    const fin   = r[iFin] instanceof Date ? r[iFin].toISOString().split('T')[0] : String(r[iFin]||'').trim();
+    const mesA  = String(r[iMesA]||'').trim().toLowerCase();
+    const mesIdx = MESES_MAP[mesA] ?? 0;
+    ctosRaw.push({
+      num, entidad:String(r[iEnt]||'').trim(),
+      sector:String(r[iSec]||'').trim(),
+      linea:String(r[iLin]||'').trim(),
+      valor, fact, ini, fin, mesIdx
+    });
+  }
+
+  // ── Entregas sheet ───────────────────────────────
+  const wsE  = wb.Sheets['📦 Entregas'];
+  const rowsE = XLSX.utils.sheet_to_json(wsE, {header:1, defval:''});
+  let hdrE = -1;
+  for (let i=0;i<rowsE.length;i++) {
+    if (String(rowsE[i][0]).toLowerCase().includes('contrato')) { hdrE=i; break; }
+  }
+
+  // factMes per contrato number
+  const factByNum = {}; // { num: [12 months] }
+  if (hdrE>=0) {
+    const hdrsE = rowsE[hdrE].map(h=>String(h).trim().toLowerCase());
+    const iCE  = hdrsE.findIndex(h=>h.includes('contrato'));
+    const iME  = hdrsE.findIndex(h=>h.includes('mes'));
+    const iVE  = hdrsE.findIndex(h=>h.includes('valor') || h.includes('facturado'));
+    for (let i=hdrE+1; i<rowsE.length; i++) {
+      const r   = rowsE[i];
+      const num = String(r[iCE]||'').trim();
+      if (!num || num.toLowerCase().includes('total')) continue;
+      const mesStr = String(r[iME]||'').trim().toLowerCase();
+      const mIdx   = MESES_MAP[mesStr];
+      const val    = parseFloat(r[iVE])||0;
+      if (mIdx === undefined || !val) continue;
+      if (!factByNum[num]) factByNum[num] = Array(12).fill(0);
+      factByNum[num][mIdx] += val;
+    }
+  }
+
+  // ── Meta sheet ──────────────────────────────────
+  const wsM  = wb.Sheets['📅 Por Mes Ejecutado'];
+  let metaParsed = Array(12).fill(0);
+  if (wsM) {
+    const rowsM = XLSX.utils.sheet_to_json(wsM, {header:1, defval:''});
+    let hdrM=-1;
+    for(let i=0;i<rowsM.length;i++){if(String(rowsM[i][0]).toLowerCase().includes('mes')){hdrM=i;break;}}
+    if(hdrM>=0){
+      const hdrsM = rowsM[hdrM].map(h=>String(h).trim().toLowerCase());
+      const iMM  = 0;
+      const iMetM = hdrsM.findIndex(h=>h.includes('meta'));
+      for(let i=hdrM+1;i<rowsM.length;i++){
+        const r=rowsM[i];
+        const mesStr=String(r[iMM]||'').trim().toLowerCase();
+        const mIdx=MESES_MAP[mesStr];
+        if(mIdx===undefined) continue;
+        const meta=parseFloat(r[iMetM])||0;
+        metaParsed[mIdx]=meta;
+      }
+    }
+  }
+
+  // ── Build CONTRATOS array ────────────────────────
+  const newContratos = ctosRaw.map((c,i) => {
+    const adjMes  = Array(12).fill(0);
+    adjMes[c.mesIdx] = c.valor;
+    const factMes = factByNum[c.num] || Array(12).fill(0);
+    // Ensure total fact matches sheet total (use sheet value as source of truth)
+    return {
+      id:i, entidad:c.entidad, sector:c.sector, linea:c.linea,
+      valor:c.valor, fact:c.fact,
+      inicio:c.ini, fin:c.fin, mesIdx:c.mesIdx,
+      adjMes, factMes
+    };
+  });
+
+  return {contratos:newContratos, meta:metaParsed};
+}
+
+function applyNewData(data, filename) {
+  // Replace global data
+  CONTRATOS.length = 0;
+  data.contratos.forEach(c => CONTRATOS.push(c));
+  for(let i=0;i<12;i++) META_MES[i] = data.meta[i] || META_MES[i];
+
+  // Rebuild ADJ_MES / FACT_MES from new contracts
+  for(let i=0;i<12;i++){
+    ADJ_MES[i]  = CONTRATOS.reduce((a,c)=>a+c.adjMes[i],0);
+    FACT_MES[i] = CONTRATOS.reduce((a,c)=>a+c.factMes[i],0);
+  }
+
+  // Reset state
+  state = {mes:'todos',sector:'todos',ejec:'todos',contrato:null};
+
+  // Rebuild dynamic elements
+  buildContractCards();
+  document.getElementById('tbl-main').innerHTML='';
+  buildMainTable();
+  renderSemaforo();
+  render();
+
+  // Update header chips
+  const totalV = CONTRATOS.reduce((a,c)=>a+c.valor,0);
+  document.getElementById('footer-file').textContent =
+    `${CONTRATOS.length} contratos · ${fmt(totalV)} portafolio · Fuente: ${filename}`;
+
+  document.getElementById('upload-btn-sub').textContent = filename;
+  showToast(`✓ ${CONTRATOS.length} contratos cargados desde ${filename}`, 'ok');
+}
+
+// ── File handlers ─────────────────────────────
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+}
+
+function handleFile(file) {
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['xlsx','xls'].includes(ext)) {
+    showToast('Solo se aceptan archivos .xlsx o .xls', 'err');
+    return;
+  }
+  // Show progress
+  const prog = document.getElementById('splash-progress');
+  const fill = document.getElementById('splash-prog-fill');
+  if (prog) { prog.classList.add('show'); fill.style.width='30%'; }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      if (fill) fill.style.width='70%';
+      const data = parseExcel(new Uint8Array(e.target.result));
+      if (fill) fill.style.width='100%';
+      setTimeout(() => {
+        showDashboard();
+        applyNewData(data, file.name);
+      }, 300);
+    } catch(err) {
+      showToast('Error al leer el archivo: ' + err.message, 'err');
+      if (prog) prog.classList.remove('show');
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function showDashboard() {
+  const splash = document.getElementById('splash');
+  const page   = document.getElementById('main-page');
+  splash.classList.add('hide');
+  page.style.display = 'block';
+  setTimeout(() => splash.style.display='none', 600);
+}
+
+function loadDemoData() {
+  showDashboard();
+  showToast('Datos de demostración cargados', 'ok');
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('upload-toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.className = 'upload-toast show ' + (type||'');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// ═══════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════
+initCharts();
+buildContractCards();
+buildMainTable();
+renderSemaforo();
+render();
+</script>
+</body>
+</html>
